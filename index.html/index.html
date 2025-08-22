@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz de Contabilidade</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .option:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .progress-bar {
+            transition: width 0.5s ease-in-out;
+        }
+        .correct {
+            background-color: #4ade80 !important;
+            color: white !important;
+        }
+        .incorrect {
+            background-color: #f87171 !important;
+            color: white !important;
+        }
+        .pulse {
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen flex items-center justify-center p-4">
+    <div class="max-w-2xl w-full bg-white rounded-xl shadow-xl overflow-hidden transition-all duration-300">
+        <!-- Quiz Header -->
+        <div class="bg-indigo-600 text-white p-6">
+            <h1 class="text-3xl font-bold text-center">Quiz de Contabilidade</h1>
+            <div class="flex justify-between items-center mt-4">
+                <span class="text-indigo-200">Pergunta <span id="current-question">1</span>/6</span>
+                <span class="text-indigo-200 font-medium" id="score">Pontuação: 0</span>
+            </div>
+            <div class="w-full bg-indigo-400 rounded-full h-2.5 mt-2">
+                <div id="progress" class="progress-bar bg-indigo-200 h-2.5 rounded-full" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Quiz Content -->
+        <div class="p-6">
+            <div id="question-container" class="mb-8">
+                <h2 id="question" class="text-xl font-semibold text-gray-800 mb-6"></h2>
+                <div id="options" class="grid gap-3"></div>
+            </div>
+
+            <!-- Feedback Section -->
+            <div id="feedback" class="hidden mb-6 p-4 rounded-lg">
+                <div class="flex items-start">
+                    <i id="feedback-icon" class="text-2xl mr-3 mt-1"></i>
+                    <div>
+                        <h3 id="feedback-title" class="font-bold text-lg"></h3>
+                        <p id="feedback-text" class="text-gray-700"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="flex justify-between">
+                <button id="back-btn" class="hidden bg-gray-200 hover:bg-gray-300 text-gray-800 font-medium py-2 px-6 rounded-lg transition">
+                    <i class="fas fa-arrow-left mr-2"></i>Voltar
+                </button>
+                <button id="next-btn" class="hidden ml-auto bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-6 rounded-lg transition">
+                    Próxima<i class="fas fa-arrow-right ml-2"></i>
+                </button>
+                <button id="start-btn" class="ml-auto bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-6 rounded-lg transition pulse">
+                    Começar Quiz<i class="fas fa-play ml-2"></i>
+                </button>
+                <button id="restart-btn" class="hidden ml-auto bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-6 rounded-lg transition">
+                    Reiniciar<i class="fas fa-redo ml-2"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="results" class="hidden p-6 text-center">
+            <div class="mb-6">
+                <i class="fas fa-trophy text-6xl text-yellow-500 mb-4"></i>
+                <h2 class="text-2xl font-bold text-gray-800 mb-2">Quiz Concluído!</h2>
+                <p id="final-score" class="text-xl text-gray-600 mb-4">Você acertou <span class="font-bold text-indigo-600">X</span> de 6 perguntas</p>
+                <p id="final-message" class="text-lg"></p>
+            </div>
+            <div class="flex justify-center">
+                <button id="restart-btn-2" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-6 rounded-lg transition">
+                    Jogar Novamente<i class="fas fa-redo ml-2"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Quiz questions
+        const questions = [
+            {
+                question: "Qual é o princípio contábil que determina que as receitas e despesas devem ser registradas no período a que se referem, independentemente do recebimento ou pagamento?",
+                options: [
+                    "Princípio da Competência",
+                    "Princípio da Oportunidade",
+                    "Princípio da Prudência",
+                    "Princípio da Continuidade"
+                ],
+                answer: 0,
+                explanation: "O Princípio da Competência estabelece que as receitas e despesas devem ser incluídas na apuração do resultado do período em que ocorrerem, independentemente de terem sido recebidas ou pagas."
+            },
+            {
+                question: "Qual das seguintes contas faz parte do Ativo Circulante?",
+                options: [
+                    "Fornecedores",
+                    "Empréstimos a Longo Prazo",
+                    "Estoques",
+                    "Capital Social"
+                ],
+                answer: 2,
+                explanation: "Os Estoques são classificados como Ativo Circulante porque são bens destinados à venda no curso normal dos negócios e espera-se que sejam realizados dentro do ciclo operacional da empresa."
+            },
+            {
+                question: "O que representa o Passivo Exigível em uma empresa?",
+                options: [
+                    "Os recursos próprios da empresa",
+                    "As obrigações que a empresa tem com terceiros",
+                    "Os bens e direitos da empresa",
+                    "O lucro acumulado dos anos anteriores"
+                ],
+                answer: 1,
+                explanation: "O Passivo Exigível representa todas as obrigações que a empresa possui com terceiros, como fornecedores, empréstimos bancários, salários a pagar, entre outros."
+            },
+            {
+                question: "Qual é a fórmula fundamental da contabilidade?",
+                options: [
+                    "Ativo + Passivo = Patrimônio Líquido",
+                    "Ativo = Passivo + Patrimônio Líquido",
+                    "Receitas - Despesas = Lucro Líquido",
+                    "Ativo - Passivo = Resultado do Exercício"
+                ],
+                answer: 1,
+                explanation: "A equação fundamental da contabilidade é Ativo = Passivo + Patrimônio Líquido, que mostra que todos os recursos aplicados na empresa (Ativo) são financiados por capital de terceiros (Passivo) ou pelos sócios (Patrimônio Líquido)."
+            },
+            {
+                question: "O que é depreciação na contabilidade?",
+                options: [
+                    "A perda de valor de bens intangíveis",
+                    "A perda de valor de bens tangíveis devido ao uso, desgaste ou obsolescência",
+                    "O aumento do valor de um ativo ao longo do tempo",
+                    "A distribuição de lucros aos acionistas"
+                ],
+                answer: 1,
+                explanation: "Depreciação é a alocação sistemática do valor depreciável de um ativo ao longo da sua vida útil, representando a perda de valor de bens tangíveis devido ao uso, desgaste ou obsolescência."
+            },
+            {
+                question: "Qual demonstração financeira mostra o resultado econômico de um período?",
+                options: [
+                    "Balanço Patrimonial",
+                    "Demonstração do Fluxo de Caixa",
+                    "Demonstração do Resultado do Exercício",
+                    "Demonstração das Mutações do Patrimônio Líquido"
+                ],
+                answer: 2,
+                explanation: "A Demonstração do Resultado do Exercício (DRE) evidencia a formação do resultado líquido em um período, através do confronto entre receitas, custos e despesas."
+            }
+        ];
+
+        // DOM elements
+        const questionElement = document.getElementById('question');
+        const optionsElement = document.getElementById('options');
+        const currentQuestionElement = document.getElementById('current-question');
+        const scoreElement = document.getElementById('score');
+        const progressElement = document.getElementById('progress');
+        const feedbackElement = document.getElementById('feedback');
+        const feedbackIconElement = document.getElementById('feedback-icon');
+        const feedbackTitleElement = document.getElementById('feedback-title');
+        const feedbackTextElement = document.getElementById('feedback-text');
+        const nextButton = document.getElementById('next-btn');
+        const backButton = document.getElementById('back-btn');
+        const startButton = document.getElementById('start-btn');
+        const restartButton = document.getElementById('restart-btn');
+        const restartButton2 = document.getElementById('restart-btn-2');
+        const questionContainer = document.getElementById('question-container');
+        const resultsElement = document.getElementById('results');
+        const finalScoreElement = document.getElementById('final-score');
+        const finalMessageElement = document.getElementById('final-message');
+
+        // Quiz variables
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let selectedOption = null;
+        let userAnswers = Array(questions.length).fill(null);
+
+        // Start the quiz
+        startButton.addEventListener('click', startQuiz);
+        restartButton.addEventListener('click', restartQuiz);
+        restartButton2.addEventListener('click', restartQuiz);
+
+        function startQuiz() {
+            startButton.classList.add('hidden');
+            questionContainer.classList.remove('hidden');
+            nextButton.classList.remove('hidden');
+            loadQuestion();
+        }
+
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            selectedOption = null;
+            userAnswers = Array(questions.length).fill(null);
+            
+            resultsElement.classList.add('hidden');
+            questionContainer.classList.remove('hidden');
+            feedbackElement.classList.add('hidden');
+            nextButton.classList.remove('hidden');
+            backButton.classList.add('hidden');
+            restartButton.classList.add('hidden');
+            
+            scoreElement.textContent = `Pontuação: 0`;
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const question = questions[currentQuestionIndex];
+            currentQuestionElement.textContent = currentQuestionIndex + 1;
+            
+            // Update progress bar
+            progressElement.style.width = `${((currentQuestionIndex) / questions.length) * 100}%`;
+            
+            questionElement.textContent = question.question;
+            optionsElement.innerHTML = '';
+            
+            // Create options
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.classList.add('option', 'bg-gray-100', 'p-4', 'rounded-lg', 'cursor-pointer', 'transition', 'hover:bg-gray-200');
+                optionElement.textContent = option;
+                
+                // Check if this option was previously selected
+                if (userAnswers[currentQuestionIndex] === index) {
+                    optionElement.classList.add('bg-indigo-100', 'border-2', 'border-indigo-400');
+                }
+                
+                optionElement.addEventListener('click', () => selectOption(index, optionElement));
+                optionsElement.appendChild(optionElement);
+            });
+            
+            // Update navigation buttons
+            if (currentQuestionIndex === 0) {
+                backButton.classList.add('hidden');
+            } else {
+                backButton.classList.remove('hidden');
+            }
+            
+            if (currentQuestionIndex === questions.length - 1) {
+                nextButton.textContent = 'Finalizar';
+            } else {
+                nextButton.textContent = 'Próxima';
+            }
+        }
+
+        function selectOption(index, element) {
+            // Remove selection from all options
+            document.querySelectorAll('#options .option').forEach(opt => {
+                opt.classList.remove('bg-indigo-100', 'border-2', 'border-indigo-400');
+            });
+            
+            // Add selection to clicked option
+            element.classList.add('bg-indigo-100', 'border-2', 'border-indigo-400');
+            selectedOption = index;
+            userAnswers[currentQuestionIndex] = index;
+        }
+
+        // Next button click handler
+        nextButton.addEventListener('click', () => {
+            if (selectedOption === null && userAnswers[currentQuestionIndex] === null) {
+                alert('Por favor, selecione uma opção antes de continuar.');
+                return;
+            }
+            
+            // If we're showing feedback, go to next question
+            if (!feedbackElement.classList.contains('hidden')) {
+                feedbackElement.classList.add('hidden');
+                
+                if (currentQuestionIndex < questions.length - 1) {
+                    currentQuestionIndex++;
+                    selectedOption = null;
+                    loadQuestion();
+                } else {
+                    showResults();
+                }
+                return;
+            }
+            
+            // Check answer and show feedback
+            checkAnswer();
+        });
+
+        // Back button click handler
+        backButton.addEventListener('click', () => {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                selectedOption = userAnswers[currentQuestionIndex];
+                loadQuestion();
+                
+                // Hide feedback if showing
+                feedbackElement.classList.add('hidden');
+                nextButton.classList.remove('hidden');
+                restartButton.classList.add('hidden');
+            }
+        });
+
+        function checkAnswer() {
+            const question = questions[currentQuestionIndex];
+            const options = document.querySelectorAll('#options .option');
+            const userAnswer = userAnswers[currentQuestionIndex];
+            
+            // Disable all options
+            options.forEach(opt => {
+                opt.style.pointerEvents = 'none';
+            });
+            
+            // Highlight correct answer
+            options[question.answer].classList.add('correct');
+            
+            // If user answer is wrong, highlight it
+            if (userAnswer !== question.answer) {
+                options[userAnswer].classList.add('incorrect');
+            } else {
+                score++;
+                scoreElement.textContent = `Pontuação: ${score}`;
+            }
+            
+            // Show feedback
+            feedbackElement.classList.remove('hidden');
+            if (userAnswer === question.answer) {
+                feedbackIconElement.className = 'fas fa-check-circle text-2xl mr-3 mt-1 text-green-500';
+                feedbackTitleElement.textContent = 'Resposta Correta!';
+                feedbackTitleElement.className = 'font-bold text-lg text-green-600';
+            } else {
+                feedbackIconElement.className = 'fas fa-times-circle text-2xl mr-3 mt-1 text-red-500';
+                feedbackTitleElement.textContent = 'Resposta Incorreta';
+                feedbackTitleElement.className = 'font-bold text-lg text-red-600';
+            }
+            feedbackTextElement.textContent = question.explanation;
+            
+            // Update navigation buttons
+            if (currentQuestionIndex === questions.length - 1) {
+                nextButton.textContent = 'Ver Resultados';
+                restartButton.classList.remove('hidden');
+                nextButton.classList.add('hidden');
+            } else {
+                nextButton.textContent = 'Continuar';
+            }
+        }
+
+        function showResults() {
+            questionContainer.classList.add('hidden');
+            resultsElement.classList.remove('hidden');
+            
+            finalScoreElement.innerHTML = `Você acertou <span class="font-bold text-indigo-600">${score}</span> de ${questions.length} perguntas`;
+            
+            // Custom message based on score
+            if (score === questions.length) {
+                finalMessageElement.textContent = 'Excelente! Você é um expert em contabilidade!';
+                finalMessageElement.className = 'text-lg text-green-600 font-medium';
+            } else if (score >= questions.length * 0.7) {
+                finalMessageElement.textContent = 'Muito bom! Você tem um bom conhecimento contábil.';
+                finalMessageElement.className = 'text-lg text-blue-600 font-medium';
+            } else if (score >= questions.length * 0.5) {
+                finalMessageElement.textContent = 'Bom trabalho! Com um pouco mais de estudo você melhora ainda mais.';
+                finalMessageElement.className = 'text-lg text-yellow-600 font-medium';
+            } else {
+                finalMessageElement.textContent = 'Continue estudando! A contabilidade pode ser desafiadora, mas é muito importante.';
+                finalMessageElement.className = 'text-lg text-red-600 font-medium';
+            }
+        }
+    </script>
+</body>
+</html>
